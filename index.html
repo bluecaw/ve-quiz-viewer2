@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 VEリーダー オリジナル演習ビューアー（全8形式・全86問）</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --correct-bg: #dcfce7;
+      --correct-fg: #15803d;
+      --incorrect-bg: #fee2e2;
+      --incorrect-fg: #b91c1c;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      margin: 0;
+      padding: 20px 16px 40px;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 16px; color: #0f172a; }
+    .filter-card, .question-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+    .stat-value.ok { color: var(--correct-fg); }
+    .stat-value.ng { color: var(--incorrect-fg); }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.25s ease;
+    }
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    select, button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #475569; }
+    button.danger { background: #b91c1c; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-right: 6px;
+    }
+    .badge.cat { background: #fef3c7; color: #b45309; }
+    .badge.status-ok { background: var(--correct-bg); color: var(--correct-fg); }
+    .badge.status-ng { background: var(--incorrect-bg); color: var(--incorrect-fg); }
+    .meta-right { font-size: 12px; color: var(--muted); float: right; }
+    .question-text { font-size: 1rem; font-weight: 600; white-space: pre-wrap; margin: 12px 0; }
+    .options-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .option-btn {
+      text-align: left;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .option-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .pool-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .slot-row select { padding: 5px 8px; min-width: 110px; }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .step-badge {
+      display: inline-block;
+      min-width: 96px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 8px;
+    }
+    .btn-group { display: flex; gap: 6px; }
+    .btn-group button { padding: 6px 12px; font-size: 13px; background: #475569; }
+    .action-btn-wrapper { margin-top: 14px; }
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      display: none;
+    }
+    .result-box.correct { background: var(--correct-bg); color: var(--correct-fg); border: 1px solid #86efac; }
+    .result-box.incorrect { background: var(--incorrect-bg); color: var(--incorrect-fg); border: 1px solid #fca5a5; }
+    .explanation { margin-top: 8px; font-size: 0.9rem; color: #1e293b; white-space: pre-wrap; }
+    .summary-bar { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>2026 VEリーダー オリジナル演習ビューアー（全86問）</h1>
+
+  <div class="filter-card">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-box"><div class="stat-label">解答済み</div><div class="stat-value" id="statAnswered">0 / 86</div></div>
+      <div class="stat-box"><div class="stat-label">正解</div><div class="stat-value ok" id="statCorrect">0</div></div>
+      <div class="stat-box"><div class="stat-label">不正解</div><div class="stat-value ng" id="statIncorrect">0</div></div>
+      <div class="stat-box"><div class="stat-label">正答率</div><div class="stat-value" id="statRate">0.0%</div></div>
+    </div>
+    <div class="progress-wrap" aria-label="解答進捗率">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-controls">
+        <label>形式：
+          <select id="typeFilter" onchange="renderQuestions()">
+            <option value="all">すべて（全8形式）</option>
+            <option value="1正誤判定">1正誤判定</option>
+            <option value="2三択">2三択</option>
+            <option value="3空欄">3空欄</option>
+            <option value="4語群結合">4語群結合</option>
+            <option value="5用語">5用語</option>
+            <option value="6並替">6並替</option>
+            <option value="7機能系統図">7機能系統図</option>
+            <option value="8機能選択">8機能選択</option>
+          </select>
+        </label>
+        <label>範囲：
+          <select id="categoryFilter" onchange="renderQuestions()">
+            <option value="all">すべて</option>
+          </select>
+        </label>
+        <label>状態：
+          <select id="statusFilter" onchange="renderQuestions()">
+            <option value="all">すべて</option>
+            <option value="unanswered">未回答</option>
+            <option value="correct">正解のみ</option>
+            <option value="incorrect">不正解のみ（復習）</option>
+          </select>
+        </label>
+        <button type="button" class="secondary" onclick="resetFilters()">リセット</button>
+      </div>
+      <div class="filter-controls">
+        <button type="button" onclick="downloadJson()">questions.json を保存</button>
+        <button type="button" class="danger" onclick="clearProgress()">進捗リセット</button>
+      </div>
+    </div>
+    <div class="summary-bar" id="summaryBar"></div>
+  </div>
+
+  <div id="questionsContainer"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 've_leader_2026_progress_v1';
+
+const EMBEDDED_QUESTIONS = [
+  {"id":1,"type":"1正誤判定","category":"1-1企業経営とＶＥ","number":1,"item_id":"NEW-01-01","question":"ＶＥ活動は単なるコスト削減運動ではなく、顧客満足を高める価値向上を通じて企業経営と社会に貢献する仕組みである。","answer":"○","explanation":"価値（V＝F/C）を高めることで顧客満足と企業の持続的発展・社会貢献につなげます。"},
+  {"id":2,"type":"1正誤判定","category":"1-1企業経営とＶＥ","number":2,"item_id":"NEW-01-02","question":"経営環境が厳しくなったときだけ一時的に実施するのが、本来のＶＥ活動の姿である。","answer":"×","explanation":"継続的・計画的に実施することで製品や業務の競争力を高めます。"},
+  {"id":3,"type":"1正誤判定","category":"1-2ＶＥの歴史的経緯","number":3,"item_id":"NEW-01-03","question":"Ｌ・Ｄ・マイルズが体系化した手法は、当初「バリュー・アナリシス（ＶＡ）」と呼ばれ、代替資材の探索から発展した。","answer":"○","explanation":"1947年頃、GE社のマイルズらが代替材料・部品の工夫から体系化しました。"},
+  {"id":4,"type":"1正誤判定","category":"1-2ＶＥの歴史的経緯","number":4,"item_id":"NEW-01-04","question":"現代のＶＥでは、既存製品の量産後のみに適用する「ＶＡ」と、開発設計段階に適用する「ＶＥ」はまったく異なる原理で動く。","answer":"×","explanation":"適用時期の違いはあっても、機能本位で価値を高める基本原理は共通です。"},
+  {"id":5,"type":"1正誤判定","category":"1-3ＶＥの定義","number":5,"item_id":"NEW-01-05","question":"ＶＥにおける「価値」とは、機能とコストのバランス関係であり、機能が高まるほど高まり、コストが増えるほど下がる傾向がある。","answer":"○","explanation":"一般に V＝F/C の関係で捉えられ、機能とコストの両面から評価します。"},
+  {"id":6,"type":"1正誤判定","category":"1-3ＶＥの定義","number":6,"item_id":"NEW-01-06","question":"ＶＥでいう「機能」とは、部品の材質や形状そのものを指す言葉である。","answer":"×","explanation":"機能とは製品やサービスが果たす「働き・効用」であり、材質や形状はその手段にあたります。"},
+  {"id":7,"type":"1正誤判定","category":"1-3ＶＥの定義","number":7,"item_id":"NEW-01-07","question":"必要な機能とは、顧客や使用者が求める働きであり、作り手側の都合だけで決めた仕様とは区別して考えるべきである。","answer":"○","explanation":"使用者優先の視点から、本当に必要な機能を見極めることが重要です。"},
+  {"id":8,"type":"1正誤判定","category":"1-4ＶＥの基本原則","number":8,"item_id":"NEW-01-08","question":"「機能本位の原則」とは、現行の形状や方法にとらわれず、その働きを果たす別の手段を自由に探究する考え方である。","answer":"○","explanation":"「何のために（目的）」を軸に考えることで、既成概念から抜け出せます。"},
+  {"id":9,"type":"1正誤判定","category":"1-4ＶＥの基本原則","number":9,"item_id":"NEW-01-09","question":"「使用者優先の原則」では、社内ルールや工場の都合を最優先し、顧客の使い勝手は後回しにする。","answer":"×","explanation":"顧客・使用者の要求や満足を起点に価値を評価します。"},
+  {"id":10,"type":"1正誤判定","category":"1-4ＶＥの基本原則","number":10,"item_id":"NEW-01-10","question":"「チームデザインの原則」では、異なる専門知識を持つメンバーが協働して価値の高い案を作り上げる。","answer":"○","explanation":"設計・製造・調達・営業などの知見を組み合わせることで盲点を減らせます。"},
+  {"id":11,"type":"1正誤判定","category":"1-5ＶＥ実施手順","number":11,"item_id":"NEW-01-11","question":"ＶＥ実施手順は、目的志向で体系的に問題解決を進めるための標準的なステップである。","answer":"○","explanation":"機能定義・機能評価・代替案作成などの流れに沿って論理的に進めます。"},
+  {"id":12,"type":"1正誤判定","category":"1-5ＶＥ実施手順","number":12,"item_id":"NEW-01-12","question":"代替案の検討が終わってから、はじめて対象テーマの機能を定義するのが一般的なＶＥ実施手順である。","answer":"×","explanation":"最初に情報収集と機能定義・整理を行い、その後に機能評価と代替案作成へ進みます。"},
+  {"id":13,"type":"1正誤判定","category":"1-6ＶＥの適用対象と適用段階","number":13,"item_id":"NEW-01-13","question":"物流ルートや事務処理、病院や店舗のサービス業務もＶＥの適用対象になり得る。","answer":"○","explanation":"有形製品だけでなく、業務プロセスやサービスにも機能的アプローチが有効です。"},
+  {"id":14,"type":"1正誤判定","category":"1-6ＶＥの適用対象と適用段階","number":14,"item_id":"NEW-01-14","question":"企画・構想・設計などの上流段階ほど、手戻りが少なく大きな価値向上効果が期待できる。","answer":"○","explanation":"仕様が固まり切る前の上流ほど変更の自由度が高く効果的です。"},
+  {"id":15,"type":"1正誤判定","category":"1-7ＶＥと情報","number":15,"item_id":"NEW-01-15","question":"「特有情報」とは、対象とする製品や業務そのものに関する具体的なデータや現状条件を指す。","answer":"○","explanation":"対象テーマ固有のコスト、図面、工程条件、課題などが特有情報です。"},
+  {"id":16,"type":"1正誤判定","category":"1-7ＶＥと情報","number":16,"item_id":"NEW-01-16","question":"他社事例や標準規格、汎用技術など、広く他テーマにも応用できる知識は「一般情報」に分類される。","answer":"○","explanation":"一般情報は代替案の発想や具体化を広げるうえで役立ちます。"},
+  {"id":17,"type":"1正誤判定","category":"2-1-1機能定義段階全般","number":17,"item_id":"NEW-02-01","question":"機能定義段階では、対象が「何をする働きを持つか」を明らかにし、機能系統図に整理する。","answer":"○","explanation":"構成要素ごとの機能を定義し、目的と手段の関係で系統化します。"},
+  {"id":18,"type":"1正誤判定","category":"2-1-2ＶＥ対象の情報収集","number":18,"item_id":"NEW-02-02","question":"ＶＥ対象の情報収集では、技術仕様だけでなく原価構造や品質課題、使用条件なども把握する。","answer":"○","explanation":"多面的な特有情報を集めることで、機能漏れや誤認を防ぎます。"},
+  {"id":19,"type":"1正誤判定","category":"2-1-2ＶＥ対象の情報収集","number":19,"item_id":"NEW-02-03","question":"情報収集は代替案作成の最終盤まで一切行わずに進めるべきである。","answer":"×","explanation":"各段階の目的に応じて必要な情報を継続的に収集・更新します。"},
+  {"id":20,"type":"1正誤判定","category":"2-1-3機能の定義","number":20,"item_id":"NEW-02-04","question":"1つの部品が「熱を伝える」「位置を決める」のように複数の機能を担うケースは珍しくない。","answer":"○","explanation":"複数の機能を持つ構成要素は多く、それぞれ切り分けて定義します。"},
+  {"id":21,"type":"1正誤判定","category":"2-1-3機能の定義","number":21,"item_id":"NEW-02-05","question":"機能表現は原則として「名詞＋動詞」の簡潔な形にし、細かな数値条件は制約条件として扱う。","answer":"○","explanation":"簡潔な表現にすることで、手段に縛られず本質的な働きを捉えやすくなります。"},
+  {"id":22,"type":"1正誤判定","category":"2-1-3機能の定義","number":22,"item_id":"NEW-02-06","question":"「ステンレス板を溶接する」のように加工法をそのまま書くことは、抽象度を高めた機能表現の例である。","answer":"×","explanation":"「溶接する」は手段であり、「部材を接合する」のように働きを表す表現が適しています。"},
+  {"id":23,"type":"1正誤判定","category":"2-1-4機能の整理","number":23,"item_id":"NEW-02-07","question":"機能系統図を作成する過程で、定義し漏れていた機能に気づいたら追加してよい。","answer":"○","explanation":"系統図を組み立てることで抜け漏れや重複が可視化されるため、適宜修正・追加します。"},
+  {"id":24,"type":"1正誤判定","category":"2-1-4機能の整理","number":24,"item_id":"NEW-02-08","question":"機能系統図では、機能同士を「何のために（目的）」と「どうやって（手段）」の論理関係でつなぐ。","answer":"○","explanation":"作業の順番や時系列ではなく、目的と手段の関係で整理するのが基本です。"},
+  {"id":25,"type":"1正誤判定","category":"2-1-4機能の整理","number":25,"item_id":"NEW-02-09","question":"機能系統図を整理しても、不要な機能や重複した機能を見つけることはできない。","answer":"×","explanation":"目的と手段のつながりを辿ることで、冗長な機能や不要なコストの所在が見えてきます。"},
+  {"id":26,"type":"1正誤判定","category":"2-2-2機能別コスト分析","number":26,"item_id":"NEW-02-10","question":"機能別コスト分析は、現行コストを機能系統図上の各機能へ割り当てて把握する作業である。","answer":"○","explanation":"どの機能にどれだけのコストがかかっているかを明らかにします。"},
+  {"id":27,"type":"1正誤判定","category":"2-2-2機能別コスト分析","number":27,"item_id":"NEW-02-11","question":"複数の機能を果たす部品のコストを配賦する方法には、貢献度評価や均等割り、消費基準などがある。","answer":"○","explanation":"対象や実態に応じて適切な配賦基準を選定します。"},
+  {"id":28,"type":"1正誤判定","category":"2-2-3機能の評価","number":28,"item_id":"NEW-02-12","question":"機能の評価では、各機能を果たすためにかけるべき目標コスト（機能評価値）を設定する。","answer":"○","explanation":"現状のコストではなく、その機能に見合う妥当な水準（目標コスト）を見極めます。"},
+  {"id":29,"type":"1正誤判定","category":"2-2-3機能の評価","number":29,"item_id":"NEW-02-13","question":"機能評価値の算定では、顧客・使用者の価値観や代替手段の水準を踏まえることが重要である。","answer":"○","explanation":"使用者がその機能にどの程度の価値を認めるかが評価の軸になります。"},
+  {"id":30,"type":"1正誤判定","category":"2-2-4対象分野の選定","number":30,"item_id":"NEW-02-14","question":"改善対象の機能分野を選ぶ際は、コストとの比率（価値の程度）だけでなく差額（コスト低減余地）も見る。","answer":"○","explanation":"比率が悪くても金額が小さければ効果が薄いため、両方を確認します。"},
+  {"id":31,"type":"1正誤判定","category":"2-2-4対象分野の選定","number":31,"item_id":"NEW-02-15","question":"機能評価値より現行コストの方が低い機能分野は、一般に最優先の改善対象になりやすい。","answer":"×","explanation":"現行コストが目標（機能評価値）を大きく上回っている分野の方が、コスト低減余地が大きいといえます。"},
+  {"id":32,"type":"1正誤判定","category":"2-3-2アイデア発想","number":32,"item_id":"NEW-02-16","question":"アイデア発想の場面では、制約条件を一旦外し、機能を果たす多様な方法を自由に挙げる。","answer":"○","explanation":"初期の発想段階から制約で縛ると、斬新な解決策が出にくくなります。"},
+  {"id":33,"type":"1正誤判定","category":"2-3-2アイデア発想","number":33,"item_id":"NEW-02-17","question":"同じ機能を果たす別の手段を探すとき、機能の表現が広すぎると焦点がぼやけることがある。","answer":"○","explanation":"目的に照らして適切な抽象度の機能表現を選ぶことが大切です。"},
+  {"id":34,"type":"1正誤判定","category":"2-3-2アイデア発想","number":34,"item_id":"NEW-02-18","question":"アイデア発想中は、思いついた案をその場で「実現不可能」と即座に評価・却下するのが望ましい。","answer":"×","explanation":"発想中は批判を控え、まずは数を出し切るのが原則です。"},
+  {"id":35,"type":"1正誤判定","category":"2-3-3概略評価","number":35,"item_id":"NEW-02-19","question":"概略評価の目的は、アイデアを芽のうちに摘むことではなく、価値向上の可能性を見極めて育てることである。","answer":"○","explanation":"技術面・経済面の可能性を確認しつつ、有望な案を具体化へつなげます。"},
+  {"id":36,"type":"1正誤判定","category":"2-3-3概略評価","number":36,"item_id":"NEW-02-20","question":"概略評価では、コスト面だけを見て、機能達成の可否はまったく考慮しない。","answer":"×","explanation":"必要な機能を果たせるか、経済性や実現性があるかなどを総合的に見ます。"},
+  {"id":37,"type":"1正誤判定","category":"2-3-4具体化","number":37,"item_id":"NEW-02-21","question":"具体化ステップでは、一般情報や専門知識を取り入れながら代替案の形を整えていく。","answer":"○","explanation":"図面・仕様・手順などの具体像を作り込み、実現性を高めます。"},
+  {"id":38,"type":"1正誤判定","category":"2-3-4具体化","number":38,"item_id":"NEW-02-22","question":"具体化では、案の利点と欠点を整理し、欠点を解消する工夫を重ねて完成度を高める。","answer":"○","explanation":"欠点を放置せず、別のアイデアと組み合わせるなどして克服を図ります。"},
+  {"id":39,"type":"1正誤判定","category":"2-3-4具体化","number":39,"item_id":"NEW-02-23","question":"一度作成した具体案は、問題が見つかっても修正せずそのまま最終案とする。","answer":"×","explanation":"検証や検討を通じて改善サイクルを回すことで価値の高い代替案になります。"},
+  {"id":40,"type":"1正誤判定","category":"2-3-5詳細評価","number":40,"item_id":"NEW-02-24","question":"代替案の導入に伴って発生する初期投資や切替費用は、経常外コストとして把握する必要がある。","answer":"○","explanation":"金型費・設備改造費・教育費などの一時コストを見落とさないことが重要です。"},
+  {"id":41,"type":"1正誤判定","category":"2-3-5詳細評価","number":41,"item_id":"NEW-02-25","question":"詳細評価では、機能要件の充足と経済効果の両面から代替案の妥当性を裏付ける。","answer":"○","explanation":"機能・品質・安全性とコスト効果の両立を確認して提案案を固めます。"},
+  {"id":42,"type":"1正誤判定","category":"3提案","number":42,"item_id":"NEW-03-01","question":"提案段階では、意思決定者や関係部門が納得して実行に移せるよう根拠と効果を分かりやすく伝える。","answer":"○","explanation":"数値根拠・リスク対策・実施スケジュールなどを整理して合意形成を図ります。"},
+  {"id":43,"type":"1正誤判定","category":"4-1ＶＥ適用の管理","number":43,"item_id":"NEW-04-01","question":"ＶＥリーダーは、活動の目標や日程を管理し、メンバーが機能本位に議論できるよう進行を支える。","answer":"○","explanation":"計画管理とファシリテーションの両面でチームを牽引する役割を担います。"},
+  {"id":44,"type":"1正誤判定","category":"4-2チーム活動のありかた","number":44,"item_id":"NEW-04-02","question":"チーム活動では、一部のリーダーだけが答えを決めつける「指示従属型」より、全員が意見を出し合う「相互作用型」が望ましい。","answer":"○","explanation":"互いの知見をぶつけ合い、合意形成しながら案を練り上げる姿勢が大切です。"},
+  {"id":45,"type":"2三択","category":"1-1企業経営とＶＥ","number":1,"item_id":"NEW-02-01","question":"ＶＥが企業経営において重視する視点として、最も適切なものはどれか。","options":[{"key":"A","text":"品質を下げてでも目先の材料費だけを削ること"},{"key":"B","text":"顧客が求める機能を確保しつつ、総コストやライフサイクルコストを見直して価値を高めること"},{"key":"C","text":"部門ごとの独自ルールを守り、他部門との調整を避けること"}],"answer":"B","explanation":"顧客価値とコストの最適化を両立し、持続的な成果につなげることが目的です。"},
+  {"id":46,"type":"2三択","category":"1-2ＶＥの歴史的経緯","number":2,"item_id":"NEW-02-02","question":"ＶＥの歴史的発展に関する説明として、最も適切なものはどれか。","options":[{"key":"A","text":"当初の資材代替の工夫から出発し、開発・設計段階や業務・サービス分野へ広がった"},{"key":"B","text":"最初からITシステム開発専用の手法として考案された"},{"key":"C","text":"製造ラインの作業スピードだけを測る統計手法として生まれた"}],"answer":"A","explanation":"製造現場の部品代替から始まり、上流設計や間接業務・サービスへと適用範囲が広がりました。"},
+  {"id":47,"type":"2三択","category":"1-3ＶＥの定義","number":3,"item_id":"NEW-02-03","question":"ＶＥにおける「機能」の説明として、最も適切なものはどれか。","options":[{"key":"A","text":"製品やサービスが果たす役割・働きのこと"},{"key":"B","text":"工場でかかる直接労務費のこと"},{"key":"C","text":"カタログに掲載される販売価格のこと"}],"answer":"A","explanation":"機能とは対象が果たす働き（効用）を意味します。"},
+  {"id":48,"type":"2三択","category":"1-5ＶＥ実施手順","number":4,"item_id":"NEW-02-04","question":"ＶＥ実施手順を取り入れる主な狙いとして、最も適切なものはどれか。","options":[{"key":"A","text":"思いつきで飛び道具的な案をすぐ採用すること"},{"key":"B","text":"事実と機能に基づいて段階的に検討し、抜け漏れや思い込みを減らすこと"},{"key":"C","text":"分析を省いてコスト削減目標だけを数字で掲げること"}],"answer":"B","explanation":"順序立てて検討することで、論理的かつ再現性の高い改善が可能になります。"},
+  {"id":49,"type":"2三択","category":"1-6ＶＥの適用対象と適用段階","number":5,"item_id":"NEW-02-05","question":"ライフサイクルのどの段階でＶＥを適用するのが最も効果的とされているか。","options":[{"key":"A","text":"企画・構想・設計などの上流段階"},{"key":"B","text":"製品が市場から撤退する廃棄段階"},{"key":"C","text":"クレームが多発した後の緊急対応時のみ"}],"answer":"A","explanation":"上流段階ほど設計変更の自由度が高く、コストや価値への影響が大きくなります。"},
+  {"id":50,"type":"2三択","category":"1-7ＶＥと情報","number":6,"item_id":"NEW-02-06","question":"ＶＥ活動における「情報」の扱い方として、最も適切なものはどれか。","options":[{"key":"A","text":"最初に集めた資料だけで最後まで押し切る"},{"key":"B","text":"各ステップで必要な特有情報や一般情報を補いながら判断精度を高める"},{"key":"C","text":"数値データは使わず印象だけで評価する"}],"answer":"B","explanation":"段階ごとに求められる情報の種類や粒度が異なるため、適時に収集・活用します。"},
+  {"id":51,"type":"2三択","category":"2-1-1機能定義段階全般","number":7,"item_id":"NEW-02-07","question":"機能定義段階の主な目的として、最も適切なものはどれか。","options":[{"key":"A","text":"対象テーマが果たすべき機能を明確にし、機能系統図として構造化すること"},{"key":"B","text":"最終的な見積書を作成して発注先を決めること"},{"key":"C","text":"販売キャンペーンの広告コピーを作ること"}],"answer":"A","explanation":"現状の要素がどのような機能を担っているかを定義し、体系的に整理します。"},
+  {"id":52,"type":"2三択","category":"2-1-2ＶＥ対象の情報収集","number":8,"item_id":"NEW-02-08","question":"ＶＥ対象の情報収集を行う意義として、最も適切なものはどれか。","options":[{"key":"A","text":"チーム全員が対象の現状・仕様・課題を共通理解するため"},{"key":"B","text":"会議時間を延ばすため"},{"key":"C","text":"特定の案を無理やり通すための材料集めをするため"}],"answer":"A","explanation":"メンバー間の認識のズレをなくし、共通の土台で議論するために行います。"},
+  {"id":53,"type":"2三択","category":"2-1-3機能の定義","number":9,"item_id":"NEW-02-09","question":"「電気ケトル」の構成要素である「お湯を沸かす発熱部」の働きを表す機能表現として、適切なものはどれか。","options":[{"key":"A","text":"水を沸騰させる"},{"key":"B","text":"ステンレス鋼板"},{"key":"C","text":"コンセントに差し込む"}],"answer":"A","explanation":"「水を沸騰させる」が働き（名詞＋動詞）を表しています。"},
+  {"id":54,"type":"2三択","category":"2-1-4機能の整理","number":10,"item_id":"NEW-02-10","question":"機能系統図で上下・左右の機能を結ぶときの基本的な問いかけはどれか。","options":[{"key":"A","text":"「誰が担当したか」と「いくら安いか」"},{"key":"B","text":"「何のために（目的）」と「どうやって（手段）」"},{"key":"C","text":"「何分かかったか」と「何個作ったか」"}],"answer":"B","explanation":"目的と手段のつながりで整理することで、機能の階層構造が明確になります。"},
+  {"id":55,"type":"2三択","category":"2-2-1機能評価段階全般","number":11,"item_id":"NEW-02-11","question":"機能評価段階で行うこととして、最も適切なものはどれか。","options":[{"key":"A","text":"機能別コストと機能評価値を比較し、価値改善の対象分野を選定すること"},{"key":"B","text":"製品のパッケージデザインを最終決定すること"},{"key":"C","text":"納品後のアフターサービス窓口を設置すること"}],"answer":"A","explanation":"コストと価値の関係を評価し、どこから重点的に改善すべきかを決めます。"},
+  {"id":56,"type":"2三択","category":"2-2-2機能別コスト分析","number":12,"item_id":"NEW-02-12","question":"機能別コスト分析を進めるうえで大切な視点はどれか。","options":[{"key":"A","text":"構成要素のコストを機能系統図の各機能へ論理的に結びつけること"},{"key":"B","text":"原価情報を隠して感覚だけで見積もること"},{"key":"C","text":"機能系統図を無視して部品表だけを見ること"}],"answer":"A","explanation":"各機能がどの要素・コストに紐づくかを明確にすることで分析の精度が上がります。"},
+  {"id":57,"type":"2三択","category":"2-2-3機能の評価","number":13,"item_id":"NEW-02-13","question":"「機能評価値」の意味として、最も適切なものはどれか。","options":[{"key":"A","text":"その機能を達成するためにかけるべき妥当なコスト（目標水準）"},{"key":"B","text":"過去に発生した不良損失の累計額"},{"key":"C","text":"営業担当者がつけた希望販売価格"}],"answer":"A","explanation":"機能を確実に果たすために必要とされる基準・目標コストを指します。"},
+  {"id":58,"type":"2三択","category":"2-2-4対象分野の選定","number":14,"item_id":"NEW-02-14","question":"価値改善の対象分野を選定する際の考え方として、最も適切なものはどれか。","options":[{"key":"A","text":"価値の低さ（F/Cなど）とコスト低減余地（C－Fなど）を総合して優先順位をつける"},{"key":"B","text":"一番最初に思いついた1機能だけを必ず選ぶ"},{"key":"C","text":"最もコストが低い機能だけを優先して選ぶ"}],"answer":"A","explanation":"価値の評価指標と改善インパクトの両面から絞り込みます。"},
+  {"id":59,"type":"2三択","category":"2-3-1代替案作成段階全般","number":15,"item_id":"NEW-02-15","question":"代替案作成段階の大きな流れとして、正しいものはどれか。","options":[{"key":"A","text":"アイデア発想 → 概略評価 → 具体化 → 詳細評価"},{"key":"B","text":"詳細評価 → アイデア発想 → 機能定義 → 情報収集"},{"key":"C","text":"概略評価 → 機能系統図 → 調達交渉 → 完了"}],"answer":"A","explanation":"発想から概略評価、具体化、詳細評価へと段階的に絞り込み・具体化します。"},
+  {"id":60,"type":"2三択","category":"2-3-2アイデア発想","number":16,"item_id":"NEW-02-16","question":"アイデア発想を活性化する工夫として、適切なものはどれか。","options":[{"key":"A","text":"「他に同じ働きをする方法はないか」と問いかけ、異分野の事例も参考にする"},{"key":"B","text":"発言のたびに「それは前例がない」と指摘する"},{"key":"C","text":"1人につき1つしか案を出さないルールにする"}],"answer":"A","explanation":"多角的な視点で「別のやり方」を探すことが発想の広がりにつながります。"},
+  {"id":61,"type":"2三択","category":"2-3-3概略評価","number":17,"item_id":"NEW-02-17","question":"概略評価の進め方として、最も適切なものはどれか。","options":[{"key":"A","text":"可能性のあるアイデアを残して育て、具体化へ進める候補を見極める"},{"key":"B","text":"少しでも課題がありそうな案はすべて即座に捨てる"},{"key":"C","text":"試作品を作り終えてから概略評価を行う"}],"answer":"A","explanation":"早すぎる切り捨てを避け、有望な案を育てる姿勢が重要です。"},
+  {"id":62,"type":"2三択","category":"2-3-4具体化","number":18,"item_id":"NEW-02-18","question":"アイデアの具体化において重要な姿勢はどれか。","options":[{"key":"A","text":"利点と欠点を見極め、欠点を補う工夫や組み合わせを重ねて案を磨く"},{"key":"B","text":"欠点があっても見て見ぬふりをして進める"},{"key":"C","text":"情報を一切追加せず初期のメモのまま提出する"}],"answer":"A","explanation":"弱点を克服することで、実用的で価値の高い代替案に仕上げます。"},
+  {"id":63,"type":"2三択","category":"2-3-5詳細評価","number":19,"item_id":"NEW-02-19","question":"詳細評価で確かめるべきポイントとして、最も適切なものはどれか。","options":[{"key":"A","text":"必要な機能を確実に満たし、経常外コストも含めて価値向上が見込めるか"},{"key":"B","text":"ロゴの色が社内好みかどうかだけ"},{"key":"C","text":"会議室で盛り上がったかどうかだけ"}],"answer":"A","explanation":"機能達成の確実性と、一時費用・運用コストを含めた経済的効果を厳密に検証します。"},
+  {"id":64,"type":"2三択","category":"3提案","number":20,"item_id":"NEW-02-20","question":"ＶＥ提案を成功させるために意識すべきこととして、最も適切なものはどれか。","options":[{"key":"A","text":"相手部門の懸念や実施条件を想定し、根拠とメリットを明確に示す"},{"key":"B","text":"結論だけを口頭で伝えて詳細は省く"},{"key":"C","text":"反対意見を無視して強行する"}],"answer":"A","explanation":"関係者の納得と実行推進につながる説明と根拠づくりが欠かせません。"},
+  {"id":65,"type":"3空欄","category":"2-1-1機能定義段階全般","number":1,"item_id":"NEW-03-01","question":"次の文章を読み、空欄（ Ａ ）〜（ Ｊ ）に入る最も適切な語句を語群から選びなさい。\n\nＶＥ実施手順の最初の基本ステップは（ Ａ ）段階であり、対象が（ Ｂ ）を明確にする。まず対象に関する（ Ｃ ）を集め、（ Ｄ ）の働きを捉えて（ Ｅ ）に整理する。続く機能評価段階では、現在の（ Ｆ ）と目標となる（ Ｇ ）を比較し、（ Ｈ ）や（ Ｉ ）を把握して改善すべき（ Ｊ ）を選定する。","pool":[{"key":"1","text":"達成すべき品質"},{"key":"2","text":"現行コスト"},{"key":"3","text":"価値の程度"},{"key":"4","text":"機能展開図"},{"key":"5","text":"機能評価値"},{"key":"6","text":"機能定義"},{"key":"7","text":"機能系統図"},{"key":"8","text":"見積コスト"},{"key":"9","text":"果たすべき機能"},{"key":"10","text":"機能分野"},{"key":"11","text":"代替案コスト"},{"key":"12","text":"情報収集"},{"key":"13","text":"コスト低減余地"},{"key":"14","text":"投資倍率"},{"key":"15","text":"構成要素"}],"answer":{"A":"6","B":"9","C":"12","D":"15","E":"7","F":"2","G":"5","H":"3","I":"13","J":"10"},"explanation":"機能定義段階から機能評価段階への一連の流れを確認する問題です。"},
+  {"id":66,"type":"3空欄","category":"2-3-1代替案作成段階全般","number":2,"item_id":"NEW-03-02","question":"次の文章を読み、空欄（ Ａ ）〜（ Ｊ ）に入る最も適切な語句を語群から選びなさい。\n\n代替案作成段階は（ Ａ ）の重要なステップであり、（ Ｂ ）で整理した価値改善の（ Ｃ ）に沿って（ Ｄ ）ごとに検討する。最初の（ Ｅ ）では（ Ｆ ）を果たす方法を考え、（ Ｇ ）の視点を軸に、認識の関や（ Ｈ ）などの（ Ｉ ）にとらわれず（ Ｊ ）にアイデアを出す。","pool":[{"key":"1","text":"コスト低減"},{"key":"2","text":"対象テーマの選定"},{"key":"3","text":"優先順位"},{"key":"4","text":"自由奔放"},{"key":"5","text":"機能分野"},{"key":"6","text":"感情の関"},{"key":"7","text":"機能評価段階"},{"key":"8","text":"アイデア発想を阻む関所"},{"key":"9","text":"ＶＥ実施手順"},{"key":"10","text":"感性の関"},{"key":"11","text":"機能本位"},{"key":"12","text":"特定の機能"},{"key":"13","text":"機能の向上"},{"key":"14","text":"詳細ステップ"},{"key":"15","text":"情報"}],"answer":{"A":"9","B":"7","C":"3","D":"5","E":"14","F":"12","G":"11","H":"6","I":"8","J":"4"},"explanation":"代替案作成の出発点となる発想ステップの考え方を問う問題です。"},
+  {"id":67,"type":"3空欄","category":"2-3-1代替案作成段階全般","number":3,"item_id":"NEW-03-03","question":"次の文章を読み、空欄（ Ａ ）〜（ Ｊ ）に入る最も適切な語句を語群から選びなさい。\n\n発想の次の（ Ａ ）では（ Ｂ ）から見極め、（ Ｃ ）が見込める案を選ぶ。続く（ Ｄ ）では（ Ｅ ）を整理して（ Ｆ ）を克服し、案を（ Ｇ ）していく。最後の（ Ｈ ）では（ Ｉ ）の達成と（ Ｊ ）を評価し、最善の代替案を選択する。","pool":[{"key":"1","text":"経済的可能性"},{"key":"2","text":"品質向上"},{"key":"3","text":"欠点"},{"key":"4","text":"経済効果"},{"key":"5","text":"テストと証明"},{"key":"6","text":"技術的可能性と経済的可能性"},{"key":"7","text":"必要な機能"},{"key":"8","text":"価値向上"},{"key":"9","text":"採用・不採用"},{"key":"10","text":"概略評価"},{"key":"11","text":"利点"},{"key":"12","text":"利点と欠点"},{"key":"13","text":"詳細評価"},{"key":"14","text":"洗練化"},{"key":"15","text":"具体化"}],"answer":{"A":"10","B":"6","C":"8","D":"15","E":"12","F":"3","G":"14","H":"13","I":"7","J":"4"},"explanation":"概略評価・具体化・詳細評価の役割とつながりを整理する問題です。"},
+  {"id":68,"type":"4語群結合","category":"全般","number":1,"item_id":"NEW-04-01","question":"次のＡ群の説明文と最も関係の深い語句をＢ群から選びなさい。","items_a":[{"key":"A","text":"機能とコストのバランスを高め、製品やサービスの価値を引き上げること。"},{"key":"B","text":"ＶＥを体系的・段階的に進めるための作業手順。"},{"key":"C","text":"外観や質感などを通じて使用者に感覚的・情緒的な満足を与える機能。"},{"key":"D","text":"資源の消費量などを基準にしてコストを配分する計算方法。"},{"key":"E","text":"顧客や使用者の立場・要求を中心に据えて考える姿勢。"},{"key":"F","text":"既存の知識や経験を組み合わせて新しい働きや解決策を生み出すこと。"},{"key":"G","text":"さまざまな対象や場面に共通して活かせる知識・事例。"},{"key":"H","text":"各機能を果たすためにかけるべき目標・基準となるコスト。"},{"key":"I","text":"投じたＶＥ費用に対して得られた年間正味節約額の割合を示す指標。"},{"key":"J","text":"複数人で意見を出し合い、発想の幅を広げる集団思考法。"}],"items_b":[{"key":"1","text":"機能分野別コスト"},{"key":"2","text":"ブレーン・ストーミング"},{"key":"3","text":"使用機能"},{"key":"4","text":"ＶＥ実施手順"},{"key":"5","text":"貢献度による配賦計算"},{"key":"6","text":"連想法"},{"key":"7","text":"創造"},{"key":"8","text":"一般情報"},{"key":"9","text":"チームデザイン"},{"key":"10","text":"価値の向上"},{"key":"11","text":"ＶＥの基本原則"},{"key":"12","text":"機能評価値"},{"key":"13","text":"特有情報"},{"key":"14","text":"ＶＥ投資倍率"},{"key":"15","text":"機能評価"},{"key":"16","text":"シネクティクス"},{"key":"17","text":"貴重機能"},{"key":"18","text":"対象分野の選定"},{"key":"19","text":"使用者優先の原則"},{"key":"20","text":"消費による配賦計算"}],"answer":{"A":"10","B":"4","C":"17","D":"20","E":"19","F":"7","G":"8","H":"12","I":"14","J":"2"},"explanation":"基本用語と定義の対応を確認する問題です。"},
+  {"id":69,"type":"4語群結合","category":"全般","number":2,"item_id":"NEW-04-02","question":"次のＡ群の説明文と最も関係の深い語句をＢ群から選びなさい。","items_a":[{"key":"A","text":"多様な専門分野のメンバーが力を合わせて価値の高い成果を目指す考え方。"},{"key":"B","text":"手段や形にこだわらず、果たすべき機能を中心にして改善策を探る原則。"},{"key":"C","text":"情報収集、機能定義、機能整理を行う最初の基本ステップ。"},{"key":"D","text":"対象テーマを分析する際と代替案を練る際にそれぞれ重視される情報群。"},{"key":"E","text":"対象テーマ固有の仕様・原価・現状課題に関する情報。"},{"key":"F","text":"製品やサービスを意図通りに働かせる実用的な機能。"},{"key":"G","text":"現行の製品や業務において、各機能にどれだけのコストがかかっているかを把握する分析。"},{"key":"H","text":"機能評価値と現行コストの関係から捉える価値の水準。"},{"key":"I","text":"生産量や稼働量の増減にかかわらず一定額で発生するコスト。"},{"key":"J","text":"年間正味節約額をＶＥ投資金額で割って算出する倍率。"}],"items_b":[{"key":"1","text":"機能別コスト分析"},{"key":"2","text":"チームワーク"},{"key":"3","text":"機能分析段階"},{"key":"4","text":"ＶＥ改善率"},{"key":"5","text":"機能定義段階"},{"key":"6","text":"組織的努力"},{"key":"7","text":"使用機能"},{"key":"8","text":"特有情報"},{"key":"9","text":"固定コスト"},{"key":"10","text":"比例コスト"},{"key":"11","text":"特有情報と一般情報"},{"key":"12","text":"作用機能"},{"key":"13","text":"機能本位の原則"},{"key":"14","text":"現状コスト分析"},{"key":"15","text":"価値の程度"},{"key":"16","text":"コスト改善率"},{"key":"17","text":"技術情報"},{"key":"18","text":"一般情報"},{"key":"19","text":"ＶＥ投資倍率"},{"key":"20","text":"価値向上の原則"}],"answer":{"A":"6","B":"13","C":"5","D":"11","E":"8","F":"7","G":"1","H":"15","I":"9","J":"19"},"explanation":"原則・段階・コスト用語の対応を確認する問題です。"},
+  {"id":70,"type":"5用語","category":"2-1-1機能定義段階全般","number":1,"item_id":"NEW-05-01","question":"機能定義段階と特に関連が深い用語を、次の語群から５つ選びチェックしなさい。","options":[{"key":"A","text":"価値の程度"},{"key":"B","text":"ＶＥ対象の情報収集"},{"key":"C","text":"対象分野の選定"},{"key":"D","text":"一般情報"},{"key":"E","text":"機能の制約条件"},{"key":"F","text":"ブレーンストーミング"},{"key":"G","text":"アイデア発想"},{"key":"H","text":"価値標準"},{"key":"I","text":"特有情報"},{"key":"J","key":"機能の評価"},{"key":"K","text":"機能別コスト分析"},{"key":"L","text":"必要機能"},{"key":"M","text":"機能評価値"},{"key":"N","text":"機能分野"},{"key":"O","text":"利点・欠点分析"}],"answer":["B","E","I","L","N"],"explanation":"情報収集（特有情報）、必要機能、制約条件、機能分野などが機能定義段階に関わります。"},
+  {"id":71,"type":"5用語","category":"2-2-1機能評価段階全般","number":2,"item_id":"NEW-05-02","question":"機能評価段階と特に関連が深い用語を、次の語群から５つ選びチェックしなさい。","options":[{"key":"A","text":"使用価値"},{"key":"B","text":"機能分野"},{"key":"C","text":"コスト価値"},{"key":"D","text":"機能の定義"},{"key":"E","text":"機能別コスト"},{"key":"F","text":"設計条件"},{"key":"G","text":"基本機能"},{"key":"H","text":"コスト目標"},{"key":"I","text":"概略評価"},{"key":"J","text":"価値の程度"},{"key":"K","text":"詳細評価"},{"key":"L","text":"具体化"},{"key":"M","text":"機能の整理"},{"key":"N","text":"対象分野の選定"},{"key":"O","text":"利点・欠点分析"}],"answer":["B","E","H","J","N"],"explanation":"機能別コスト、コスト目標（機能評価値）、価値の程度、対象分野の選定などが中心です。"},
+  {"id":72,"type":"5用語","category":"2-3-1代替案作成段階全般","number":3,"item_id":"NEW-05-03","question":"代替案作成段階と特に関連が深い用語を、次の語群から５つ選びチェックしなさい。","options":[{"key":"A","text":"一般情報"},{"key":"B","text":"コスト改善の可能性"},{"key":"C","text":"基本機能"},{"key":"D","text":"機能別コスト"},{"key":"E","text":"具体化"},{"key":"F","text":"価値向上の可能性"},{"key":"G","text":"特有情報"},{"key":"H","text":"コスト目標"},{"key":"I","text":"機能評価値"},{"key":"J","text":"標準コスト"},{"key":"K","text":"年間適用数量"},{"key":"L","text":"対象分野"},{"key":"M","text":"概略評価"},{"key":"N","text":"使用コスト"},{"key":"O","text":"価値の程度"}],"answer":["A","E","F","K","M"],"explanation":"一般情報、概略評価、具体化、価値向上の可能性、年間適用数量などが代替案作成に関わります。"},
+  {"id":73,"type":"6並替","category":"1-5ＶＥ実施手順","number":1,"item_id":"NEW-06-01","question":"語群の質問を並べ替えて、ＶＥの7つの質問による思考の流れを完成させなさい。","pool":[{"key":"A","text":"その価値はどうか"},{"key":"B","text":"そのアイデアは役にたつか"},{"key":"C","text":"それはなにか"},{"key":"D","text":"必要な働きはなにか"},{"key":"E","text":"他に同じ働きをするものはないか"},{"key":"F","text":"それはなにをするものか"},{"key":"G","text":"そのコストはいくらか"},{"key":"H","text":"そのコストはさがったか"},{"key":"I","text":"それは必要な機能を確実に果たすか"},{"key":"J","text":"その働きはなにか"}],"steps":["質問1","質問2","質問3","質問4","質問5","質問6","質問7"],"answer":["C","J","G","A","E","G","I"],"explanation":"対象把握・機能定義（C→J）→機能評価（G→A）→代替案作成（E→G→I）の順に進みます。"},
+  {"id":74,"type":"6並替","category":"1-5ＶＥ実施手順","number":2,"item_id":"NEW-06-02","question":"語群から適切なものを選び、ＶＥ実施手順の詳細ステップを順番通りに完成させなさい。","pool":[{"key":"A","text":"現行コスト分析"},{"key":"B","text":"機能定義"},{"key":"C","text":"具体化"},{"key":"D","text":"機能別コスト分析"},{"key":"E","text":"ＶＥ対象の情報収集"},{"key":"F","text":"機能評価"},{"key":"G","text":"アイデア発想"},{"key":"H","text":"代替案作成"},{"key":"I","text":"機能の整理"},{"key":"J","text":"洗練化"},{"key":"K","text":"機能の評価"},{"key":"L","text":"概略評価"},{"key":"M","text":"機能の分析"},{"key":"N","text":"対象分野の選定"},{"key":"O","text":"詳細評価"},{"key":"P","text":"機能の定義"}],"steps":["ステップ1","ステップ2","ステップ3","ステップ4","ステップ5","ステップ6","ステップ7","ステップ8","ステップ9","ステップ10"],"answer":["E","P","I","D","K","N","G","L","C","O"],"explanation":"情報収集→機能の定義→機能の整理→機能別コスト分析→機能の評価→対象分野の選定→アイデア発想→概略評価→具体化→詳細評価の順です。"},
+  {"id":75,"type":"7機能系統図","category":"2-1-4機能の整理","number":1,"item_id":"NEW-07-01","question":"石油ファンヒータの働きに関する以下の語群から、機能系統図の空欄Ａ〜Ｆに当てはまる番号を選びなさい。（A：最上位目的／B・C：下位手段／D・E・F：さらに細分化した手段）","pool":[{"key":"1","text":"風をつくる。"},{"key":"2","text":"灯油を蓄える。"},{"key":"3","text":"温風をつくる。"},{"key":"4","text":"熱を発生する。"},{"key":"5","text":"灯油を燃焼する。"},{"key":"6","text":"ファンを回転させる。"}],"answer":{"A":"3","B":"4","C":"1","D":"2or5","E":"2or5","F":"6"},"explanation":"温風をつくる（3）ために熱を発生する（4）と風をつくる（1）があり、さらに灯油を蓄える・燃焼する（2,5）やファンを回転させる（6）へつながります。"},
+  {"id":76,"type":"7機能系統図","category":"2-1-4機能の整理","number":2,"item_id":"NEW-07-02","question":"電子レンジの働きに関する以下の語群から、機能系統図の空欄Ａ〜Ｆに当てはまる番号を選びなさい。（A：主目的／B・C：主な働き／D・E・F：具体的な手段）","pool":[{"key":"1","text":"飲食物を収納する。"},{"key":"2","text":"加熱ムラを防ぐ。"},{"key":"3","text":"飲食物をあたためる。"},{"key":"4","text":"マイクロ波を飲食物に当てる。"},{"key":"5","text":"ターンテーブルを回す。"},{"key":"6","text":"マイクロ波を発生する。"}],"answer":{"A":"3","B":"4","C":"2","D":"1or6","E":"1or6","F":"5"},"explanation":"飲食物をあたためる（3）ためにマイクロ波を当てる（4）と加熱ムラを防ぐ（2）があり、収納・発生（1,6）やターンテーブル回転（5）へと展開します。"},
+  {"id":77,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":1,"item_id":"NEW-08-01","question":"「固定式電話機」の基本機能（最も本質的な目的）として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"情報を交換する。"},{"key":"B","text":"情報を発信する。"},{"key":"C","text":"情報を受信する。"},{"key":"D","text":"時間を表示する。"},{"key":"E","text":"電話番号を登録する。"}],"answer":"A","explanation":"発信や受信の手段を超えて、双方向で情報をやり取りすることが主目的です。"},
+  {"id":78,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":2,"item_id":"NEW-08-02","question":"「トラック」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"人を移動する。"},{"key":"B","text":"重量物を支持する。"},{"key":"C","text":"重量物を移動する。"},{"key":"D","text":"重量物を載せる。"},{"key":"E","text":"荷物をまとめる。"}],"answer":"C","explanation":"荷台に載せる・支えることは手段であり、重量物を運ぶ（移動する）ことが基本機能です。"},
+  {"id":79,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":3,"item_id":"NEW-08-03","question":"「腕時計」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"時刻を表示する。"},{"key":"B","text":"手首に固定する。"},{"key":"C","text":"時間を計測する。"},{"key":"D","text":"装飾する。"},{"key":"E","text":"時間を知らせる。"}],"answer":"A","explanation":"時刻を確認できるよう表示することが基本機能です。"},
+  {"id":80,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":4,"item_id":"NEW-08-04","question":"「ハサミ」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"紙を切断する。"},{"key":"B","text":"対象物を切断する。"},{"key":"C","text":"形を整える。"},{"key":"D","text":"力を伝達する。"},{"key":"E","text":"刃を交差させる。"}],"answer":"B","explanation":"特定の素材に限定せず、対象物を切断することが基本機能です。"},
+  {"id":81,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":5,"item_id":"NEW-08-05","question":"「傘」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"雨を防ぐ。"},{"key":"B","text":"水滴を弾く。"},{"key":"C","text":"日光を遮る。"},{"key":"D","text":"身体を濡れから守る。"},{"key":"E","text":"布を広げる。"}],"answer":"D","explanation":"使用者の身体を雨や濡れから守ることが本質的な機能です。"},
+  {"id":82,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":6,"item_id":"NEW-08-06","question":"「冷蔵庫」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"食品を冷やす。"},{"key":"B","text":"食品を保存する。"},{"key":"C","text":"氷を作る。"},{"key":"D","text":"温度を下げる。"},{"key":"E","text":"鮮度を保つ。"}],"answer":"B","explanation":"冷却は手段であり、食品を良好な状態で保存することが主目的です。"},
+  {"id":83,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":7,"item_id":"NEW-08-07","question":"「消しゴム」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"文字を消す。"},{"key":"B","text":"筆記痕を除去する。"},{"key":"C","text":"摩擦を起こす。"},{"key":"D","text":"紙をきれいにする。"},{"key":"E","text":"黒鉛を吸着する。"}],"answer":"B","explanation":"筆記痕を取り除く働きが中核的な機能です。"},
+  {"id":84,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":8,"item_id":"NEW-08-08","question":"「ホッチキス」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"針を折り曲げる。"},{"key":"B","text":"紙を貫通する。"},{"key":"C","text":"複数枚の紙を結合する。"},{"key":"D","text":"書類を整理する。"},{"key":"E","text":"力を加える。"}],"answer":"C","explanation":"複数枚の紙を綴じて結合することが基本機能です。"},
+  {"id":85,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":9,"item_id":"NEW-08-09","question":"「洗濯機」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"衣服を洗浄する。"},{"key":"B","text":"水流を起こす。"},{"key":"C","text":"汚れを除去する。"},{"key":"D","text":"衣類を脱水する。"},{"key":"E","text":"洗剤を溶かす。"}],"answer":"C","explanation":"衣類から汚れを取り除くことが本質的な目的です。"},
+  {"id":86,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":10,"item_id":"NEW-08-10","question":"「信号機」の基本機能として最も適切なものを1つ選びなさい。","options":[{"key":"A","text":"ライトを点灯する。"},{"key":"B","text":"赤と青を表示する。"},{"key":"C","text":"交通を制御する。"},{"key":"D","text":"事故を防ぐ。"},{"key":"E","text":"指示を与える。"}],"answer":"C","explanation":"道路上の交通の流れや通行を安全に制御することが基本機能です。"}
+];
+
+let progressMap = loadProgress();
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+  } catch (e) {
+    // ストレージ容量超過やプライベートモード制限時は無視
+  }
+}
+
+function clearProgress() {
+  if (!confirm('保存されている解答進捗をすべてリセットしますか？')) return;
+  progressMap = {};
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  renderQuestions();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initCategories();
+  renderQuestions();
+});
+
+function initCategories() {
+  const catSelect = document.getElementById('categoryFilter');
+  const categories = Array.from(new Set(EMBEDDED_QUESTIONS.map(q => q.category))).filter(Boolean);
+  categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    catSelect.appendChild(opt);
+  });
+}
+
+function resetFilters() {
+  document.getElementById('typeFilter').value = 'all';
+  document.getElementById('categoryFilter').value = 'all';
+  document.getElementById('statusFilter').value = 'all';
+  renderQuestions();
+}
+
+function updateStats() {
+  const total = EMBEDDED_QUESTIONS.length;
+  let correct = 0;
+  let incorrect = 0;
+
+  EMBEDDED_QUESTIONS.forEach(q => {
+    const rec = progressMap[q.id];
+    if (!rec) return;
+    if (rec.isCorrect) correct += 1;
+    else incorrect += 1;
+  });
+
+  const answered = correct + incorrect;
+  const rate = answered > 0 ? ((correct / answered) * 100).toFixed(1) : '0.0';
+  const pct = total > 0 ? ((answered / total) * 100).toFixed(1) : '0.0';
+
+  document.getElementById('statAnswered').textContent = `${answered} / ${total}`;
+  document.getElementById('statCorrect').textContent = String(correct);
+  document.getElementById('statIncorrect').textContent = String(incorrect);
+  document.getElementById('statRate').textContent = `${rate}%`;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+}
+
+function renderQuestions() {
+  updateStats();
+
+  const typeVal = document.getElementById('typeFilter').value;
+  const catVal = document.getElementById('categoryFilter').value;
+  const statusVal = document.getElementById('statusFilter').value;
+
+  const filtered = EMBEDDED_QUESTIONS.filter(q => {
+    const matchType = (typeVal === 'all') || (q.type === typeVal);
+    const matchCat = (catVal === 'all') || (q.category === catVal);
+    const rec = progressMap[q.id];
+    let matchStatus = true;
+    if (statusVal === 'unanswered') matchStatus = !rec;
+    else if (statusVal === 'correct') matchStatus = Boolean(rec && rec.isCorrect);
+    else if (statusVal === 'incorrect') matchStatus = Boolean(rec && !rec.isCorrect);
+    return matchType && matchCat && matchStatus;
+  });
+
+  const answeredTotal = Object.keys(progressMap).length;
+  document.getElementById('summaryBar').textContent =
+    `表示中: ${filtered.length} 問 / 全 ${EMBEDDED_QUESTIONS.length} 問（保存済み進捗: ${answeredTotal} 問）`;
+
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  filtered.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-card-${q.id}`;
+    const saved = progressMap[q.id];
+
+    const statusBadge = saved
+      ? `<span class="badge ${saved.isCorrect ? 'status-ok' : 'status-ng'}">${saved.isCorrect ? '正解済' : '要復習'}</span>`
+      : '';
+
+    let html = `
+      <div>
+        <span class="badge">${escapeHtml(q.type)}</span>
+        <span class="badge cat">${escapeHtml(q.category || '全般')}</span>
+        ${statusBadge}
+        <span class="meta-right">ID: ${escapeHtml(q.id)} ${q.item_id ? '| ' + escapeHtml(q.item_id) : ''}</span>
+      </div>
+      <div class="question-text">問${q.number || (idx + 1)}. ${escapeHtml(q.question)}</div>
+    `;
+
+    const domId = `res-${q.id}`;
+
+    if (q.type === '1正誤判定') {
+      html += `
+        <div class="btn-group">
+          <button type="button" onclick="checkTF(${q.id}, '○')">○ 正しい</button>
+          <button type="button" onclick="checkTF(${q.id}, '×')">× 誤り</button>
+        </div>
+      `;
+    } else if (q.type === '2三択' || q.type === '8機能選択') {
+      html += `<div class="options-grid">`;
+      (q.options || []).forEach(opt => {
+        html += `<button type="button" class="option-btn" onclick="checkChoice(${q.id}, '${escapeHtml(opt.key)}')"><strong>${escapeHtml(opt.key)}.</strong> ${escapeHtml(opt.text)}</button>`;
+      });
+      html += `</div>`;
+    } else if (q.type === '3空欄') {
+      html += `<div class="pool-box"><strong>語群:</strong> `;
+      html += (q.pool || []).map(p => `[${escapeHtml(p.key)}] ${escapeHtml(p.text)}`).join(' ');
+      html += `</div><div class="grid-2col">`;
+
+      const keys = Object.keys(q.answer || {});
+      keys.forEach(k => {
+        const preVal = saved && saved.selections && saved.selections[k] ? saved.selections[k] : '';
+        html += `
+          <div class="slot-row">
+            <span>空欄 ${escapeHtml(k)}</span>
+            <select id="slot-${q.id}-${escapeHtml(k)}">
+              <option value="">選択...</option>
+              ${(q.pool || []).map(p => `<option value="${escapeHtml(p.key)}" ${preVal === p.key ? 'selected' : ''}>${escapeHtml(p.key)}: ${escapeHtml(p.text)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      });
+      html += `</div><div class="action-btn-wrapper"><button type="button" onclick="checkBlankSlots(${q.id})">空欄の回答を判定</button></div>`;
+    } else if (q.type === '4語群結合') {
+      html += `<div class="options-grid">`;
+      (q.items_a || []).forEach(a => {
+        const preVal = saved && saved.selections && saved.selections[a.key] ? saved.selections[a.key] : '';
+        const bOpts = (q.items_b || []).map(b =>
+          `<option value="${escapeHtml(b.key)}" ${preVal === b.key ? 'selected' : ''}>${escapeHtml(b.key)}. ${escapeHtml(b.text)}</option>`
+        ).join('');
+        html += `
+          <div class="slot-row" style="justify-content:space-between;align-items:flex-start;">
+            <div style="flex:1;padding-right:10px;"><strong>${escapeHtml(a.key)}.</strong> ${escapeHtml(a.text)}</div>
+            <select id="combine-${q.id}-${escapeHtml(a.key)}">
+              <option value="">選択...</option>
+              ${bOpts}
+            </select>
+          </div>
+        `;
+      });
+      html += `</div><div class="action-btn-wrapper"><button type="button" onclick="checkCombineSlots(${q.id})">結合回答を判定</button></div>`;
+    } else if (q.type === '5用語') {
+      const preArr = saved && Array.isArray(saved.selections) ? saved.selections : [];
+      html += `<div class="check-grid">`;
+      (q.options || []).forEach(opt => {
+        const checked = preArr.includes(opt.key) ? 'checked' : '';
+        html += `
+          <label class="check-item">
+            <input type="checkbox" name="chk-${q.id}" value="${escapeHtml(opt.key)}" ${checked}>
+            <span><strong>${escapeHtml(opt.key)}.</strong> ${escapeHtml(opt.text)}</span>
+          </label>
+        `;
+      });
+      html += `</div><div class="action-btn-wrapper"><button type="button" onclick="checkMultiChoice(${q.id})">選択した5用語を判定</button></div>`;
+    } else if (q.type === '6並替') {
+      html += `<div class="pool-box"><strong>語群:</strong> `;
+      html += (q.pool || []).map(p => `[${escapeHtml(p.key)}] ${escapeHtml(p.text)}`).join(' ');
+      html += `</div><div class="options-grid">`;
+      const preArr = saved && Array.isArray(saved.selections) ? saved.selections : [];
+      (q.steps || []).forEach((step, sIdx) => {
+        const preVal = preArr[sIdx] || '';
+        html += `
+          <div class="slot-row">
+            <span class="step-badge">${escapeHtml(step)}</span>
+            <select id="sort-${q.id}-${sIdx}">
+              <option value="">選択...</option>
+              ${(q.pool || []).map(p => `<option value="${escapeHtml(p.key)}" ${preVal === p.key ? 'selected' : ''}>${escapeHtml(p.key)}: ${escapeHtml(p.text)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      });
+      html += `</div><div class="action-btn-wrapper"><button type="button" onclick="checkSortSlots(${q.id})">並び替え回答を判定</button></div>`;
+    } else if (q.type === '7機能系統図') {
+      html += `<div class="pool-box"><strong>語群:</strong> `;
+      html += (q.pool || []).map(p => `[${escapeHtml(p.key)}] ${escapeHtml(p.text)}`).join(' ');
+      html += `</div><div class="grid-2col">`;
+      const keys = Object.keys(q.answer || {});
+      keys.forEach(k => {
+        const preVal = saved && saved.selections && saved.selections[k] ? saved.selections[k] : '';
+        html += `
+          <div class="slot-row">
+            <span>空欄 ${escapeHtml(k)}</span>
+            <select id="diagram-${q.id}-${escapeHtml(k)}">
+              <option value="">選択...</option>
+              ${(q.pool || []).map(p => `<option value="${escapeHtml(p.key)}" ${preVal === p.key ? 'selected' : ''}>${escapeHtml(p.key)}: ${escapeHtml(p.text)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      });
+      html += `</div><div class="action-btn-wrapper"><button type="button" onclick="checkDiagramSlots(${q.id})">系統図の回答を判定</button></div>`;
+    }
+
+    html += `<div class="result-box" id="${domId}"></div>`;
+    card.innerHTML = html;
+    container.appendChild(card);
+
+    if (saved) {
+      renderResultBox(q.id, saved.isCorrect, saved.userAnsText, saved.correctAnsText);
+    }
+  });
+}
+
+function escapeHtml(str) {
+  if (!str && str !== 0) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getQuestion(id) {
+  return EMBEDDED_QUESTIONS.find(x => x.id === id);
+}
+
+function renderResultBox(id, isCorrect, userAnsText, correctAnsText) {
+  const q = getQuestion(id);
+  const box = document.getElementById(`res-${id}`);
+  if (!q || !box) return;
+  box.style.display = 'block';
+  box.className = `result-box ${isCorrect ? 'correct' : 'incorrect'}`;
+
+  const expHtml = q.explanation ? `<div class="explanation"><strong>解説:</strong> ${escapeHtml(q.explanation)}</div>` : '';
+  box.innerHTML = `
+    <div><strong>${isCorrect ? '正解！' : '不正解'}</strong></div>
+    <div>あなたの回答: ${escapeHtml(userAnsText)}</div>
+    <div>正解: ${escapeHtml(correctAnsText)}</div>
+    ${expHtml}
+  `;
+}
+
+function recordAndDisplayResult(id, isCorrect, userAnsText, correctAnsText, selections) {
+  progressMap[id] = {
+    isCorrect,
+    userAnsText,
+    correctAnsText,
+    selections: selections ?? null,
+    updatedAt: new Date().toISOString()
+  };
+  saveProgress();
+  updateStats();
+  renderResultBox(id, isCorrect, userAnsText, correctAnsText);
+}
+
+function checkTF(id, userChoice) {
+  const q = getQuestion(id);
+  recordAndDisplayResult(id, userChoice === q.answer, userChoice, q.answer, userChoice);
+}
+
+function checkChoice(id, userChoice) {
+  const q = getQuestion(id);
+  recordAndDisplayResult(id, userChoice === q.answer, userChoice, q.answer, userChoice);
+}
+
+function checkBlankSlots(id) {
+  const q = getQuestion(id);
+  const keys = Object.keys(q.answer || {});
+  let isAllCorrect = true;
+  const userAnswers = [];
+  const correctAnswers = [];
+  const selections = {};
+
+  keys.forEach(k => {
+    const val = (document.getElementById(`slot-${id}-${k}`).value || '').trim();
+    const correctVal = String(q.answer[k]);
+    selections[k] = val;
+    userAnswers.push(`${k}:${val || '未選択'}`);
+    correctAnswers.push(`${k}:${correctVal}`);
+    if (val !== correctVal) isAllCorrect = false;
+  });
+
+  recordAndDisplayResult(id, isAllCorrect, userAnswers.join(', '), correctAnswers.join(', '), selections);
+}
+
+function checkCombineSlots(id) {
+  const q = getQuestion(id);
+  const keys = (q.items_a || []).map(a => a.key);
+  let isAllCorrect = true;
+  const userAnswers = [];
+  const correctAnswers = [];
+  const selections = {};
+
+  keys.forEach(k => {
+    const val = (document.getElementById(`combine-${id}-${k}`).value || '').trim();
+    const correctVal = String(q.answer[k]);
+    selections[k] = val;
+    userAnswers.push(`${k}->${val || '未選択'}`);
+    correctAnswers.push(`${k}->${correctVal}`);
+    if (val !== correctVal) isAllCorrect = false;
+  });
+
+  recordAndDisplayResult(id, isAllCorrect, userAnswers.join(', '), correctAnswers.join(', '), selections);
+}
+
+function checkMultiChoice(id) {
+  const q = getQuestion(id);
+  const checkboxes = document.querySelectorAll(`input[name="chk-${id}"]:checked`);
+  const selected = Array.from(checkboxes).map(cb => cb.value).sort();
+  const correct = (q.answer || []).slice().sort();
+
+  const isCorrect = JSON.stringify(selected) === JSON.stringify(correct);
+  recordAndDisplayResult(id, isCorrect, selected.join(', ') || '選択なし', correct.join(', '), selected);
+}
+
+function checkSortSlots(id) {
+  const q = getQuestion(id);
+  let isAllCorrect = true;
+  const userAnswers = [];
+  const correctAnswers = q.answer || [];
+  const selections = [];
+
+  (q.steps || []).forEach((_, idx) => {
+    const val = (document.getElementById(`sort-${id}-${idx}`).value || '').trim();
+    selections.push(val);
+    userAnswers.push(val || '未選択');
+    if (val !== String(correctAnswers[idx])) isAllCorrect = false;
+  });
+
+  recordAndDisplayResult(id, isAllCorrect, userAnswers.join(' -> '), correctAnswers.join(' -> '), selections);
+}
+
+function checkDiagramSlots(id) {
+  const q = getQuestion(id);
+  const keys = Object.keys(q.answer || {});
+  let isAllCorrect = true;
+  const userAnswers = [];
+  const correctAnswers = [];
+  const selections = {};
+
+  keys.forEach(k => {
+    const val = (document.getElementById(`diagram-${id}-${k}`).value || '').trim();
+    const target = String(q.answer[k]);
+    selections[k] = val;
+    userAnswers.push(`${k}:${val || '未選択'}`);
+    correctAnswers.push(`${k}:${target}`);
+
+    if (target.includes('or')) {
+      const validOpts = target.split('or');
+      if (!validOpts.includes(val)) isAllCorrect = false;
+    } else {
+      if (val !== target) isAllCorrect = false;
+    }
+  });
+
+  recordAndDisplayResult(id, isAllCorrect, userAnswers.join(', '), correctAnswers.join(', '), selections);
+}
+
+function downloadJson() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(EMBEDDED_QUESTIONS, null, 2));
+  const dlAnchorElem = document.createElement('a');
+  dlAnchorElem.setAttribute("href", dataStr);
+  dlAnchorElem.setAttribute("download", "questions.json");
+  document.body.appendChild(dlAnchorElem);
+  dlAnchorElem.click();
+  dlAnchorElem.remove();
+}
+</script>
+</body>
+</html>
